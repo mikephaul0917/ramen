@@ -6,18 +6,24 @@
   --serif: "IBM Plex Serif", Georgia, serif;
   --mono: "IBM Plex Mono", "Courier New", monospace;
 
-  --tint: #e4eefa;               /* envelope flap */
-  --veil: rgba(254, 254, 214, 0.94); /* dedication backdrop */
-
-  /* side padding that shrinks sensibly on phones */
+  --tint: #e4eefa;
+  --veil: rgba(254, 254, 214, 0.94);
   --gutter: clamp(18px, 6vw, 150px);
+
+  /* ---------- TYPE SCALE (one place to tune every text size) ----------
+     Fluid: grows smoothly from phone to desktop, never below 16px for
+     anything she reads, so nothing is tiny and iOS never zooms inputs. */
+  --fs-small: 0.9375rem;                              /* 15px: hints, footer */
+  --fs-body:  clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); /* 17 to 20px: all reading text */
+  --fs-lead:  clamp(1.1875rem, 1.05rem + 0.6vw, 1.5rem); /* 19 to 24px: key lines, reminder */
+  --fs-h2:    clamp(1.9rem, 1.4rem + 2vw, 3rem);       /* 30 to 48px */
+  --fs-h1:    clamp(2.1rem, 1.1rem + 4.6vw, 4.75rem);  /* 34 to 76px */
+  --fs-logo:  clamp(1.35rem, 1.1rem + 0.8vw, 1.9rem);
+  --lh-body: 1.65;
 
   color-scheme: light;
 }
 
-/* night mode: off by default. Opening the "can't sleep" envelope turns it on.
-   --white is the "surface" colour (cards, nav, buttons), so swapping the
-   variables flips the whole site, including text on blue buttons. */
 :root[data-theme="dark"] {
   --bg: #101420;
   --blue: #8cc2ff;
@@ -28,12 +34,13 @@
   color-scheme: dark;
 }
 
-/* short cross-fade while the theme switches (class is added by index.js) */
 .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after {
   transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease,
               fill 0.5s ease, stroke 0.5s ease, transform 0.35s ease,
               opacity 0.35s ease, padding 0.3s ease !important;
 }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
   background: var(--bg);
@@ -47,12 +54,13 @@ body {
   background: var(--bg);
   color: var(--blue);
   font-family: var(--serif);
-  line-height: 1.6;
-  overflow-x: clip; /* clip (not hidden) so the page itself stays the scroller on iOS */
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
 
-button { touch-action: manipulation; }
+button { touch-action: manipulation; font-size: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
@@ -68,7 +76,7 @@ button { touch-action: manipulation; }
 }
 .logo {
   font-family: var(--mono);
-  font-size: 1.9rem;
+  font-size: var(--fs-logo);
   letter-spacing: 0.08em;
   color: var(--ink);
   text-decoration: none;
@@ -80,20 +88,22 @@ button { touch-action: manipulation; }
 .nav nav a {
   color: var(--ink);
   text-decoration: none;
-  font-size: 1.1rem;
+  font-size: var(--fs-body);
   white-space: nowrap;
-  padding: 10px 0; /* bigger tap area */
+  padding: 10px 0;
 }
 .nav nav a:hover { text-decoration: underline; }
 
 /* ---------- hero ---------- */
 .hero {
   text-align: center;
-  padding: clamp(48px, 10vw, 140px) var(--gutter) 40px;
+  /* tall top space so the first screen is just the headline + button */
+  padding: clamp(80px, 22vh, 300px) var(--gutter) 40px;
+  padding-top: clamp(80px, 22svh, 300px);
 }
 h1 {
   font-weight: 400;
-  font-size: clamp(2rem, 8.5vw, 5rem);
+  font-size: var(--fs-h1);
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -101,11 +111,12 @@ h1 em { font-style: italic; }
 .sub {
   margin: 28px auto 32px;
   max-width: 34rem;
-  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-size: var(--fs-body);
+  text-wrap: balance;
 }
 .btn {
   font-family: var(--serif);
-  font-size: 1.2rem;
+  font-size: var(--fs-lead);
   color: var(--white);
   background: var(--blue);
   border: 0;
@@ -116,15 +127,17 @@ h1 em { font-style: italic; }
   transition: transform 0.15s ease;
 }
 .btn:active { transform: scale(0.97); }
-.btn.small { font-size: 1rem; padding: 12px 28px; min-height: 46px; margin-top: 20px; }
+.btn.small { font-size: var(--fs-body); padding: 12px 28px; min-height: 46px; margin-top: 20px; }
 
 .live {
-  min-height: 4.8em; /* room for 3 lines so the page doesn't jump */
+  min-height: 4.8em;
   margin: 24px auto 0;
-  max-width: 30rem;
-  font-family: var(--mono);
-  font-size: 1.05rem;
-  line-height: 1.6;
+  max-width: 32rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  text-wrap: balance;
   transition: opacity 0.4s ease;
   overflow-wrap: anywhere;
 }
@@ -132,25 +145,25 @@ h1 em { font-style: italic; }
 
 .heart {
   margin-top: 14px;
-  font-family: var(--mono);
-  font-size: 0.95rem;
+  font-family: var(--serif);
+  font-size: var(--fs-body);
   color: var(--blue);
   background: var(--white);
   border: 2px solid var(--blue);
   border-radius: 999px;
   padding: 10px 22px;
-  min-height: 44px;
+  min-height: 46px;
   cursor: pointer;
 }
 .heart.kept { background: var(--blue); color: var(--white); }
 
 /* mood */
-.mood { margin-top: 48px; }
-.mood > p:first-child { font-size: 1.2rem; margin-bottom: 14px; }
+.mood { margin-top: clamp(48px, 12vh, 200px); margin-top: clamp(48px, 12svh, 200px); }
+.mood > p:first-child { font-size: var(--fs-lead); margin-bottom: 14px; }
 .mood-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .chip {
   font-family: var(--serif);
-  font-size: 1.05rem;
+  font-size: var(--fs-body);
   color: var(--blue);
   background: var(--white);
   border: 2px solid var(--blue);
@@ -164,12 +177,13 @@ h1 em { font-style: italic; }
 .chip:disabled { background: var(--blue); color: var(--white); cursor: default; opacity: 0.6; }
 .mood-reply {
   margin: 20px auto 0;
-  max-width: 32rem;
+  max-width: 34rem;
   min-height: 5.2em;
-  font-family: var(--mono);
-  font-size: 1rem;
+  font-size: var(--fs-body);
+  text-wrap: pretty;
   overflow-wrap: anywhere;
 }
+.mood-reply:empty { min-height: 0; margin-top: 0; }
 
 /* ---------- illustration + cards ---------- */
 .stage {
@@ -186,10 +200,10 @@ h1 em { font-style: italic; }
   background: var(--white);
   border-radius: 24px;
   padding: 36px 40px;
-  font-family: var(--mono);
-  font-size: 1rem;
+  font-family: var(--serif);
+  font-size: var(--fs-body);
   line-height: 1.7;
-  max-width: 340px;
+  max-width: 360px;
 }
 .card-left { justify-self: start; align-self: start; }
 .card-right { justify-self: end; align-self: end; }
@@ -205,7 +219,8 @@ h1 em { font-style: italic; }
 .acronym h2 {
   font-weight: 400;
   font-style: italic;
-  font-size: clamp(1.8rem, 6vw, 2.8rem);
+  font-size: var(--fs-h2);
+  line-height: 1.2;
   margin-bottom: 32px;
   text-align: center;
 }
@@ -213,17 +228,17 @@ h1 em { font-style: italic; }
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 20px;
-  max-width: 40rem;
+  max-width: 42rem;
   margin: 0 auto;
 }
-.env-sub { font-family: var(--mono); font-size: 0.95rem; margin: -16px auto 28px; }
+.env-sub { font-size: var(--fs-body); margin: -16px auto 28px; }
 .env {
   --flap: 74px;
   position: relative;
   overflow: hidden;
-  font-family: var(--mono);
-  font-size: 0.95rem;
-  line-height: 1.7;
+  font-family: var(--serif);
+  font-size: var(--fs-body);
+  line-height: 1.6;
   color: var(--blue);
   background: var(--white);
   border: 2px solid var(--blue);
@@ -234,7 +249,6 @@ h1 em { font-style: italic; }
   text-align: center;
   transition: transform 0.2s ease, padding 0.3s ease;
 }
-/* the flap */
 .env-flap {
   position: absolute;
   top: 0;
@@ -247,11 +261,11 @@ h1 em { font-style: italic; }
   transform-origin: top;
   transition: transform 0.35s ease, opacity 0.35s ease;
 }
-.env-hint { display: block; margin-top: 10px; font-size: 0.8rem; font-style: italic; opacity: 0.8; }
+.env-hint { display: block; margin-top: 8px; font-size: var(--fs-small); font-style: italic; opacity: 0.8; }
 .env .env-back { display: none; }
 .env[aria-expanded="true"] .env-front { display: none; }
 .env[aria-expanded="true"] .env-back { display: block; }
-.env[aria-expanded="true"] { padding: 28px 24px; text-align: left; }
+.env[aria-expanded="true"] { padding: 28px 24px; text-align: left; line-height: 1.7; }
 .env[aria-expanded="true"] .env-flap { transform: scaleY(0); opacity: 0; }
 
 /* saved */
@@ -260,8 +274,7 @@ h1 em { font-style: italic; }
   background: var(--white);
   border-radius: 20px;
   padding: 18px 20px 18px 26px;
-  font-family: var(--mono);
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   display: flex;
   justify-content: space-between;
   gap: 12px;
@@ -273,12 +286,12 @@ h1 em { font-style: italic; }
   flex: none;
   width: 44px;
   height: 44px;
-  font-family: var(--mono);
+  font-family: var(--serif);
   color: var(--blue);
   background: none;
   border: 0;
   cursor: pointer;
-  font-size: 1.4rem;
+  font-size: 1.6rem;
 }
 
 /* ---------- ramen acronym / build-a-bowl ---------- */
@@ -287,12 +300,21 @@ h1 em { font-style: italic; }
   margin: 0 auto;
   padding: 40px 20px 100px;
 }
-.why { max-width: 34rem; margin: 0 auto 32px; text-align: center; font-size: 1.1rem; }
+.why { max-width: 36rem; margin: 0 auto 32px; text-align: center; font-size: var(--fs-body); line-height: 1.75; text-wrap: pretty; }
 .build-bowl { display: block; width: min(100%, 380px); margin: 0 auto 20px; color: var(--blue); }
 .build-bowl .top { opacity: 0; transition: opacity 0.5s ease; }
 .build-bowl .top.on { opacity: 1; }
 .toppings { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.orb-hint { margin: 24px auto 0; min-height: 3.2em; max-width: 30rem; font-family: var(--mono); text-align: center; }
+.orb-hint {
+  margin: 24px auto 0;
+  min-height: 3.2em;
+  max-width: 32rem;
+  font-style: italic;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  text-align: center;
+}
+.orb-hint:empty { min-height: 0; margin-top: 0; }
 
 .acronym ul { list-style: none; }
 #letters { margin-top: 32px; }
@@ -309,17 +331,17 @@ h1 em { font-style: italic; }
 .acronym li:not(.locked) .letter { font-style: italic; }
 .letter {
   flex: none;
-  font-size: clamp(2.6rem, 6vw, 4rem);
+  font-size: clamp(2.4rem, 5vw, 3.5rem);
   line-height: 1;
   width: 1.2em;
   text-align: center;
 }
-.word { font-size: clamp(1.05rem, 2vw, 1.35rem); }
-.finale { margin-top: 32px; text-align: center; font-style: italic; font-size: 1.4rem; }
+.word { font-size: var(--fs-body); line-height: 1.55; }
+.finale { margin-top: 32px; text-align: center; font-style: italic; font-size: var(--fs-lead); line-height: 1.5; text-wrap: balance; }
 
 /* california rolls */
 .sides { margin-top: 48px; text-align: center; }
-.side-title { font-style: italic; font-size: 1.4rem; margin-bottom: 12px; }
+.side-title { font-style: italic; font-size: var(--fs-lead); margin-bottom: 12px; }
 .plate { display: block; width: min(100%, 380px); margin: 0 auto 16px; color: var(--blue); }
 .plate .top { opacity: 0; transition: opacity 0.5s ease; }
 .plate .top.on { opacity: 1; }
@@ -329,10 +351,11 @@ footer {
   text-align: center;
   padding: 30px 20px 50px;
   padding-bottom: max(50px, calc(env(safe-area-inset-bottom) + 30px));
-  font-family: var(--mono);
-  font-size: 0.85rem;
+  font-size: var(--fs-small);
+  line-height: 1.65;
   max-width: 36rem;
   margin: 0 auto;
+  text-wrap: balance;
 }
 
 /* ---------- hidden dedication ---------- */
@@ -357,7 +380,17 @@ footer {
   text-wrap: balance;
 }
 
-/* ---------- hover only where hover exists (avoids sticky hover on touch) ---------- */
+/* ---------- animated hero bowl: only the steam moves ---------- */
+.bowl .b-steam { transform-box: fill-box; transform-origin: center; animation: rise 2.4s steps(6) infinite; }
+.bowl .b-steam.s2 { animation-delay: -1.2s; }
+@keyframes rise {
+  0%   { transform: translateY(6px);  opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { transform: translateY(-12px); opacity: 0; }
+}
+
+/* ---------- hover only where hover exists ---------- */
 @media (hover: hover) {
   .btn:hover { transform: translateY(-2px); }
   .env[aria-expanded="false"]:hover { transform: rotate(-1deg) translateY(-2px); }
@@ -374,20 +407,18 @@ footer {
     gap: 20px;
     padding-bottom: 70px;
   }
-  .card { width: 100%; max-width: 420px; padding: 28px 28px; }
+  .card { width: 100%; max-width: 420px; padding: 28px; }
   .card-left, .card-right { justify-self: center; align-self: center; }
   .bowl { max-width: 300px; order: -1; }
 }
 
-/* ---------- phones ---------- */
+/* ---------- phones: layout only. Text sizes come from the scale above. ---------- */
 @media (max-width: 560px) {
-  /* top bar: just the logo */
   .nav {
     justify-content: center;
     padding: 14px 18px;
     padding-top: max(14px, env(safe-area-inset-top));
   }
-  .logo { font-size: 1.4rem; }
 
   /* bottom tab bar */
   .nav nav {
@@ -412,56 +443,65 @@ footer {
     padding: 0 8px;
     border-radius: 999px;
     font-family: var(--mono);
-    font-size: 0.95rem;
+    font-size: var(--fs-small);
     color: var(--blue);
     text-decoration: none;
     transition: background 0.2s ease, color 0.2s ease;
   }
+  .nav nav a.active,
   .nav nav a:hover { text-decoration: none; }
-  .nav nav a:active { background: var(--blue); color: var(--white); } /* brief press feedback */
+  .nav nav a.active { background: var(--blue); color: var(--white); }
 
-  /* keep the last content clear of the bar */
   body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
 
-  .hero { padding-top: 44px; padding-bottom: 24px; }
+  .hero { padding-top: 16vh; padding-top: 16svh; padding-bottom: 24px; }
   .sub { margin: 22px auto 26px; }
   .btn { width: 100%; max-width: 320px; }
-  .live { font-size: 1rem; min-height: 5.6em; }
+  .live { min-height: 4.5em; margin-top: 28px; }
+  .live:empty { min-height: 0; margin-top: 0; }
+  .heart { margin-top: 18px; }
 
-  .mood { margin-top: 40px; }
+  .mood {
+    margin-top: 44vh;
+    margin-top: 44svh;
+    padding-top: 32px;
+    border-top: 1px solid color-mix(in srgb, var(--blue) 28%, transparent);
+  }
+  .mood-reply { text-align: left; min-height: 0; margin-top: 22px; }
   .mood-row .chip { flex: 1 1 0; padding-left: 12px; padding-right: 12px; max-width: 120px; }
 
-  .stage { padding: 24px 18px 56px; }
+  .stage { gap: 14px; padding: 28px 18px 56px; }
   .bowl { max-width: 240px; }
-  .card { font-size: 0.95rem; padding: 24px 22px; border-radius: 20px; }
+  .card { padding: 22px 24px; border-radius: 20px; }
 
   .openwhen, .saved { padding: 24px 18px 56px; }
+  .openwhen { padding-top: 40px; }
+  .openwhen h2 { margin-bottom: 14px; }
+  .env-sub { margin: 0 auto 28px; }
   .env-grid { grid-template-columns: 1fr; gap: 14px; }
   .env { --flap: 58px; min-height: 0; padding: calc(var(--flap) + 8px) 22px 22px; }
   .env[aria-expanded="true"] { padding: 24px 22px; }
 
   .acronym { padding: 24px 18px 72px; }
-  .why { font-size: 1rem; }
+  .why { text-align: left; margin-bottom: 28px; }
   .toppings { gap: 8px; }
-  .toppings .chip { flex: 1 1 30%; padding: 10px 12px; font-size: 1rem; }
+  .toppings .chip { flex: 0 0 calc(33.333% - 6px); padding-left: 6px; padding-right: 6px; }
 
-  .acronym li { gap: 16px; padding: 12px 0; }
-  .letter { width: 1em; font-size: 2.4rem; }
-  .word { font-size: 1.05rem; }
-
-  .finale { font-size: 1.2rem; }
-  .side-title { font-size: 1.2rem; }
+  #letters { margin-top: 24px; }
+  .acronym li { align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--blue) 28%, transparent); }
+  .acronym li:last-child { border-bottom: 0; }
+  .letter { width: 1.6rem; font-size: 2rem; line-height: 1.1; text-align: left; }
+  .sides { margin-top: 40px; }
   .plate, .build-bowl { width: min(100%, 320px); }
+
+  footer { padding-top: 12px; }
 }
 
-/* very small phones */
 @media (max-width: 360px) {
-  .logo { font-size: 1.2rem; }
-  .nav nav a { font-size: 0.85rem; padding: 0 4px; }
-  h1 { font-size: 1.85rem; }
+  .nav nav a { padding: 0 4px; }
+  .toppings .chip { padding-left: 4px; padding-right: 4px; }
 }
 
-/* short landscape phones: don't make the dedication overflow */
 @media (max-height: 460px) and (orientation: landscape) {
   .hero { padding-top: 28px; }
   .dedication-box p { font-size: 2rem; }
@@ -469,19 +509,5 @@ footer {
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
-}
-
-/* ---------- animated hero bowl: only the steam moves ---------- */
-.bowl .b-steam { transform-box: fill-box; transform-origin: center; animation: rise 2.4s steps(6) infinite; }
-.bowl .b-steam.s2 { animation-delay: -1.2s; }
-
-@keyframes rise {
-  0%   { transform: translateY(6px);  opacity: 0; }
-  20%  { opacity: 1; }
-  80%  { opacity: 1; }
-  100% { transform: translateY(-12px); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .bowl .b-steam { animation: none; }
 }

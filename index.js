@@ -213,6 +213,48 @@ rollBtn.addEventListener("click", () => {
   rolls++;
   if (rolls === rollMessages.length) {
     rollBtn.disabled = true;
-    rollBtn.textContent = "Itadakimasu";
+    rollBtn.textContent = "enjoy!!!";
   }
 });
+
+// ---- Menu: highlight the section you're in ----
+const navLinks = [...document.querySelectorAll(".nav nav a")];
+const navTargets = ["#top", "#openwhen", "#acronym"].map((id) => document.querySelector(id));
+const pageFooter = document.querySelector("footer");
+let navLockUntil = 0; // after tapping a tab, wait for the scroll to settle before re-checking
+
+function setActive(index) {
+  navLinks.forEach((a, i) => {
+    a.classList.toggle("active", i === index);
+    if (i === index) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+
+// Uses positions relative to the screen (not scrollY), so it works whichever element scrolls.
+function updateNav() {
+  if (performance.now() < navLockUntil) return;
+  const line = window.innerHeight * 0.4;
+  let current = 0;
+  navTargets.forEach((el, i) => {
+    if (i > 0 && el && el.getBoundingClientRect().top <= line) current = i;
+  });
+  if (pageFooter && pageFooter.getBoundingClientRect().bottom <= window.innerHeight + 4) {
+    current = navTargets.length - 1;
+  }
+  setActive(current);
+}
+
+// Several triggers on purpose: some mobile browsers skip scroll events during momentum scrolling.
+document.addEventListener("scroll", updateNav, { passive: true, capture: true });
+window.addEventListener("resize", updateNav);
+window.addEventListener("touchend", () => setTimeout(updateNav, 120), { passive: true });
+setInterval(updateNav, 200);
+
+// Tapping a tab highlights it straight away and holds it while the page scrolls there.
+navLinks.forEach((a, i) => a.addEventListener("click", () => {
+  setActive(i);
+  navLockUntil = performance.now() + 900;
+  setTimeout(updateNav, 950);
+}));
+updateNav();
