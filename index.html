@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>ramen</title>
+  <meta name="description" content="For the hard days: a reminder, a bowl of ramen, and a few notes just for you." />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <!-- icons -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
+  <!-- link preview (iMessage, WhatsApp, Messenger, etc.)
+       TODO: replace YOUR-SITE-URL with your real address, e.g. https://yourname.github.io/ramen -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ramen" />
+  <meta property="og:description" content="For the hard days: a reminder, a bowl of ramen, and a few notes just for you." />
+  <meta property="og:image" content="https://YOUR-SITE-URL/og-image.png" />
+  <meta property="og:url" content="https://YOUR-SITE-URL/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Serif:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="nav">
+    <a class="logo" href="#top" id="logo">ramen</a>
+    <nav>
+      <a href="#top">Home</a>
+      <a href="#openwhen">Open when</a>
+      <a href="#acronym">Ramen</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <h1>It looks like you<br />need a <em>reminder</em> today</h1>
+      <p class="sub">
+        You are worth more than the hard days tell you.<br />
+        Press the button whenever you need to hear it again.
+      </p>
+      <button class="btn" id="remind-btn" type="button">Remind me</button>
+      <p class="live" id="reminder" aria-live="polite">&nbsp;</p>
+      <button class="heart" id="save-btn" type="button" aria-label="Save this reminder" hidden>♡ Keep this one</button>
+
+      <div class="mood">
+        <p>How are you feeling today?</p>
+        <div class="mood-row">
+          <button class="chip" data-mood="heavy" type="button">Heavy</button>
+          <button class="chip" data-mood="okay" type="button">Okay</button>
+          <button class="chip" data-mood="good" type="button">Good</button>
+        </div>
+        <p class="mood-reply" id="mood-reply" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="openwhen" id="openwhen">
+      <h2>Open when…</h2>
+      <p class="env-sub">A little note for every kind of day.</p>
+      <div class="env-grid">
+        <button class="env" type="button" aria-expanded="false">
+          <svg class="env-flap" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 40 L100 0 Z" vector-effect="non-scaling-stroke" /></svg>
+          <span class="env-front">…you feel like you're not enough<span class="env-hint">tap to open</span></span>
+          <span class="env-back">Enough was never a finish line. You already are, today, as you are. (Replace this with your own words.)</span>
+        </button>
+        <button class="env" data-night type="button" aria-expanded="false">
+          <svg class="env-flap" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 40 L100 0 Z" vector-effect="non-scaling-stroke" /></svg>
+          <span class="env-front">…you can't sleep<span class="env-hint">tap to open</span></span>
+          <span class="env-back">The thoughts at 3am are loud, not true. Rest your body even if your mind won't. Morning will be kinder. (Replace this with your own words.)</span>
+        </button>
+        <button class="env" type="button" aria-expanded="false">
+          <svg class="env-flap" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 40 L100 0 Z" vector-effect="non-scaling-stroke" /></svg>
+          <span class="env-front">…you did something hard<span class="env-hint">tap to open</span></span>
+          <span class="env-back">Getting up and showing up are already achievements. Be proud of yourself, even for the little things. Don't forget to reward yourself with something you enjoy, perhaps some fries or a little time playing your favorite games.</span>
+        </button>
+        <button class="env" type="button" aria-expanded="false">
+          <svg class="env-flap" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L50 40 L100 0 Z" vector-effect="non-scaling-stroke" /></svg>
+          <span class="env-front">…you need a smile<span class="env-hint">tap to open</span></span>
+          <span class="env-back">Somewhere, someone is eating ramen and thinking of you fondly. (Replace this with your own words.)</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="saved" id="saved" hidden>
+      <h2>Kept for you</h2>
+      <ul id="saved-list"></ul>
+    </section>
+
+    <section class="stage" id="reminders">
+      <div class="card card-left">
+        You don't have to be fixed to be worth loving.
+      </div>
+
+      <svg class="bowl" id="bowl" viewBox="0 0 400 380" aria-label="A hand-drawn bowl of ramen. Tap for a note." role="button" tabindex="0">
+        <defs>
+          <filter id="wobble">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="4" />
+          </filter>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble)">
+          <!-- bowl -->
+          <path d="M50 190 H350 C350 285 285 345 200 345 C115 345 50 285 50 190 Z" />
+          <path d="M130 345 H270" />
+          <!-- noodles -->
+          <g class="b-noodles"><path d="M90 190 C110 160 140 220 165 190 C190 160 215 220 240 190 C265 160 290 220 310 190" /></g>
+          <!-- beef -->
+          <g class="b-beef">
+            <ellipse cx="175" cy="176" rx="32" ry="13" />
+            <path d="M155 176 C170 170 185 182 198 174" />
+          </g>
+          <!-- egg -->
+          <g class="b-egg">
+            <ellipse cx="255" cy="178" rx="34" ry="22" />
+            <circle cx="255" cy="178" r="9" />
+          </g>
+          <!-- chopsticks -->
+          <g class="b-sticks">
+            <path d="M120 175 L40 40" />
+            <path d="M150 170 L85 25" />
+          </g>
+          <!-- steam -->
+          <path class="b-steam s1" d="M200 140 C170 115 230 95 200 65 C185 50 205 35 200 20" />
+          <path class="b-steam s2" d="M300 130 C280 110 320 95 300 75" />
+        </g>
+      </svg>
+
+      <div class="card card-right">
+        You are allowed to take up space.<br />
+        You are allowed to rest.<br />
+        You are allowed to start again tomorrow.
+      </div>
+
+    </section>
+
+    <section class="acronym" id="acronym">
+      <h2>Why ramen?</h2>
+      <p class="why">Ramen is what you make when you're tired and still deserve something warm. It's simple, it's comforting, and it's never too much to ask for. This place is meant to feel the same. A bowl of beef ramen with California rolls on the side: comfort you pick for yourself. Build your bowl, one ingredient at a time.</p>
+
+      <svg class="build-bowl" id="build-bowl" viewBox="0 0 400 300" aria-label="A bowl that fills as you add ingredients" role="img">
+        <defs>
+          <filter id="wobble2">
+            <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="4" />
+          </filter>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble2)">
+          <path d="M50 130 H350 C350 225 285 285 200 285 C115 285 50 225 50 130 Z" />
+          <path d="M130 285 H270" />
+          <path class="top" data-top="broth" d="M62 165 C100 150 130 180 170 165 C210 150 240 180 280 165 C310 155 330 170 340 165" />
+          <g class="top" data-top="noodles"><path d="M90 130 C110 100 140 160 165 130 C190 100 215 160 240 130 C265 100 290 160 310 130" /><path d="M100 150 C125 125 150 175 175 150 C200 125 225 175 250 150" /></g>
+          <g class="top" data-top="egg"><ellipse cx="255" cy="118" rx="34" ry="22" /><circle cx="255" cy="118" r="9" /></g>
+          <g class="top" data-top="beef"><ellipse cx="150" cy="115" rx="36" ry="14" /><ellipse cx="190" cy="108" rx="34" ry="13" /><path d="M128 115 C145 108 160 122 176 114" /><path d="M172 108 C188 102 200 114 212 106" /></g>
+          <g class="top" data-top="scallions"><circle cx="105" cy="118" r="8" /><circle cx="205" cy="108" r="8" /><circle cx="310" cy="118" r="7" /></g>
+          <g class="top steam" data-top="steam"><path d="M200 70 C175 50 225 35 200 10" /><path d="M300 70 C285 55 315 45 300 25" /></g>
+        </g>
+      </svg>
+
+      <div class="toppings" role="group" aria-label="Ingredients">
+        <button class="chip" type="button" data-i="0">Broth</button>
+        <button class="chip" type="button" data-i="1">Noodles</button>
+        <button class="chip" type="button" data-i="2">Beef</button>
+        <button class="chip" type="button" data-i="3">Egg</button>
+        <button class="chip" type="button" data-i="4">Scallions</button>
+      </div>
+      <p class="orb-hint" id="bowl-hint" aria-live="polite">Tap an ingredient to add it.</p>
+
+      <ul id="letters">
+        <li class="locked"><span class="letter">R</span><span class="word"></span></li>
+        <li class="locked"><span class="letter">A</span><span class="word"></span></li>
+        <li class="locked"><span class="letter">M</span><span class="word"></span></li>
+        <li class="locked"><span class="letter">E</span><span class="word"></span></li>
+        <li class="locked"><span class="letter">N</span><span class="word"></span></li>
+      </ul>
+      <p class="finale" id="finale" hidden>Your bowl is ready. Warm, simple, and made for you.</p>
+
+      <div class="sides" id="sides" hidden>
+        <p class="side-title">And a side of California rolls.</p>
+        <svg class="plate" id="plate" viewBox="0 0 400 180" aria-label="A plate that fills with California rolls" role="img">
+          <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#wobble2)">
+            <ellipse cx="200" cy="105" rx="175" ry="55" />
+            <g class="top" data-roll="0"><circle cx="95" cy="100" r="28" /><circle cx="95" cy="100" r="13" /></g>
+            <g class="top" data-roll="1"><circle cx="165" cy="92" r="28" /><circle cx="165" cy="92" r="13" /></g>
+            <g class="top" data-roll="2"><circle cx="235" cy="98" r="28" /><circle cx="235" cy="98" r="13" /></g>
+            <g class="top" data-roll="3"><circle cx="305" cy="92" r="28" /><circle cx="305" cy="92" r="13" /></g>
+          </g>
+        </svg>
+        <button class="chip" id="roll-btn" type="button">Add a California roll</button>
+        <p class="orb-hint" id="roll-hint" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>If things feel too heavy, please tell someone you trust. You deserve support.</p>
+  </footer>
+
+  <!-- dedication -->
+  <div class="dedication" id="dedication" role="dialog" aria-modal="true" aria-hidden="true" tabindex="-1">
+    <div class="dedication-box">
+      <p>To whoever loves ramen</p>
+      <button class="btn small" id="close-dedication" type="button">Close</button>
+    </div>
+  </div>
+
+  <script src="index.js"></script>
+</body>
+</html>
