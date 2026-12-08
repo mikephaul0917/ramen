@@ -39,7 +39,7 @@ async function save(request, response) {
   try {
     for await (const chunk of request.iterator({ destroyOnReturn: false })) {
       size += chunk.length;
-      if (size > 12_000) {
+      if (size > 48 * 1024) {
         request.resume();
         return json(response, 413, { error: "This dedication is too large." });
       }

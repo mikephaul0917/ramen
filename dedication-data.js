@@ -1,4 +1,4 @@
-const LIMITS = { name: 60, title: 120, artist: 120, note: 800 };
+const LIMITS = { name: 60, title: 120, artist: 120, note: 5000 };
 const ID_PATTERN = /^[a-f0-9]{32}$/;
 
 function cleanName(value) {

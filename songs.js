@@ -52,7 +52,7 @@ function portableUrl(letter) {
 }
 
 function decodeLetter(encoded) {
-  if (!/^[a-zA-Z0-9_-]{1,8000}$/.test(encoded)) return null;
+  if (!/^[a-zA-Z0-9_-]{1,65536}$/.test(encoded)) return null;
   try {
     const bytes = Uint8Array.from(atob(encoded.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
     const input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
