@@ -31,6 +31,7 @@ const byName = db.prepare(`
   FROM dedications WHERE name_key = ? ORDER BY sentAt DESC, id DESC
 `);
 export default {
+  firstRecipient: () => db.prepare("SELECT name FROM dedications ORDER BY sentAt, id LIMIT 1").get(),
   byId: id => byId.get(id),
   byName: name => byName.all(name),
   insert({ id, name, title, artist, note, trackId, sentAt }) {

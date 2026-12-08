@@ -79,6 +79,10 @@ async function handle(request, response) {
       response.setHeader("Allow", "GET, POST");
       return json(response, 405, { error: "Method not allowed." });
     }
+    if (searchParams.has("example")) {
+      const first = await store.firstRecipient();
+      return json(response, 200, { name: first?.name ?? null });
+    }
     const id = searchParams.get("id");
     if (id !== null) {
       const letter = ID_PATTERN.test(id) && await store.byId(id);

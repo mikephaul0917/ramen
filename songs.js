@@ -113,6 +113,18 @@ function startBrowse() {
     if (location.protocol !== "file:") history.replaceState(null, "", urlFor(query));
     if (!name) {
       status.textContent = "";
+      try {
+        const example = await api({ example: "first" });
+        const firstName = example === null ? localNotes().at(-1)?.name : example.name;
+        if (version === searchVersion && firstName) {
+          const link = get("example-name");
+          link.href = urlFor({ name: firstName });
+          link.textContent = firstName;
+          get("example-guide").hidden = false;
+        }
+      } catch {
+        // The guide is optional; visitors can still enter a name.
+      }
       return;
     }
     status.textContent = "Looking for song notes…";
@@ -136,6 +148,7 @@ function startBrowse() {
     clearTimeout(timer);
     const version = ++searchVersion;
     const hasName = Boolean(cleanName(input.value));
+    get("example-guide").hidden = true;
     clear.hidden = !input.value;
     get("results").replaceChildren();
     status.textContent = "";

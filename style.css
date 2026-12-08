@@ -169,6 +169,7 @@ textarea { display: block; resize: vertical; }
   text-underline-offset: .22em;
 }
 .result-bar { margin: 1.4rem 0 .65rem; }
+#example-guide { color: var(--muted); overflow-wrap: anywhere; }
 #search-status { color: var(--muted); font-size: .9rem; overflow-wrap: anywhere; }
 .storage-note { margin-top: 1.2rem; color: var(--muted); font-size: .86rem; }
 .results { display: grid; gap: 1rem; list-style: none; margin: 0; padding: 0; }
