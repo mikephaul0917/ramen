@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ramen-song-notes
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: MONGODB_URI
+        sync: false

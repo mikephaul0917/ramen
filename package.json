@@ -1,0 +1,13 @@
+{
+  "name": "ramen-song-notes",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=22.13 <25"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}

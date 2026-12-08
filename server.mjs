@@ -1,38 +1,17 @@
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
-import { DatabaseSync } from "node:sqlite";
-import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
 import dedicationData from "./dedication-data.js";
 
 const { ID_PATTERN, LIMITS, nameKey, validateDedication } = dedicationData;
 
-const databasePath = resolve(process.env.RAMEN_DB_PATH || fileURLToPath(new URL("./data/dedications.sqlite", import.meta.url)));
-await mkdir(dirname(databasePath), { recursive: true });
-const db = new DatabaseSync(databasePath);
-db.exec(`
-  PRAGMA busy_timeout = 5000;
-  CREATE TABLE IF NOT EXISTS dedications (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    name_key TEXT NOT NULL,
-    title TEXT NOT NULL,
-    artist TEXT NOT NULL,
-    note TEXT NOT NULL,
-    trackId TEXT NOT NULL,
-    sentAt TEXT NOT NULL
-  );
-  CREATE INDEX IF NOT EXISTS dedications_by_name ON dedications (name_key, sentAt);
-`);
+if (process.env.RENDER && !process.env.MONGODB_URI) {
+  throw new Error("Set MONGODB_URI in the Render service environment.");
+}
+const { default: store } = process.env.MONGODB_URI
+  ? await import("./mongo-store.mjs")
+  : await import("./sqlite-store.mjs");
 
-const insert = db.prepare(`INSERT INTO dedications (id, name, name_key, title, artist, note, trackId, sentAt)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`);
-const byId = db.prepare("SELECT id, name, title, artist, note, trackId, sentAt FROM dedications WHERE id = ?");
-const byName = db.prepare(`
-  SELECT id, name, title, artist, substr(note, 1, 181) AS note, trackId, sentAt
-  FROM dedications WHERE name_key = ? ORDER BY sentAt DESC, id DESC
-`);
 const staticTypes = new Map([
   ["index.html", "text/html; charset=utf-8"],
   ["songs.html", "text/html; charset=utf-8"],
@@ -73,15 +52,14 @@ async function save(request, response) {
   const { value, error } = validateDedication(input);
   if (error) return json(response, 400, { error });
 
-  const { name, title, artist, note, trackId } = value;
   if (input.id !== undefined && (typeof input.id !== "string" || !ID_PATTERN.test(input.id))) {
     return json(response, 400, { error: "The note identifier is invalid." });
   }
   const id = input.id ?? randomBytes(16).toString("hex");
   const sentAt = new Date().toISOString();
-  const result = insert.run(id, name, nameKey(name), title, artist, note, trackId, sentAt);
-  if (!result.changes) {
-    const existing = byId.get(id);
+  const inserted = await store.insert({ ...value, id, sentAt });
+  if (!inserted) {
+    const existing = await store.byId(id);
     const matches = Object.entries(value).every(([key, field]) => existing[key] === field);
     return matches
       ? json(response, 200, { id })
@@ -103,11 +81,11 @@ async function handle(request, response) {
     }
     const id = searchParams.get("id");
     if (id !== null) {
-      const letter = ID_PATTERN.test(id) && byId.get(id);
+      const letter = ID_PATTERN.test(id) && await store.byId(id);
       return letter ? json(response, 200, letter) : json(response, 404, { error: "This song note could not be found." });
     }
     const name = nameKey(searchParams.get("name") ?? "");
-    const notes = name && name.length <= LIMITS.name * 3 ? byName.all(name) : [];
+    const notes = name && name.length <= LIMITS.name * 3 ? await store.byName(name) : [];
     return json(response, 200, { notes });
   }
 
