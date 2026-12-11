@@ -117,6 +117,17 @@
       <a id="back-link" class="back-link" href="index.html">← Browse notes</a>
       <p id="read-status" aria-live="polite"></p>
       <article id="letter" hidden>
+        <div class="player">
+          <div class="player-header">
+            <div class="track-info">
+              <h2 id="letter-title"></h2>
+              <p id="letter-artist"></p>
+            </div>
+            <a id="open-spotify" target="_blank" rel="noopener noreferrer">Open on Spotify <span aria-hidden="true">↗</span></a>
+          </div>
+          <div id="player-frame"></div>
+          <button id="reset-player" class="text-button" type="button">↺ Reset player</button>
+        </div>
         <h1 id="greeting">A song for <span class="handwritten" id="letter-name"></span></h1>
         <p class="intro">Someone thought of you while listening to this.</p>
         <div class="letter-paper">
@@ -131,17 +142,6 @@
             <button id="copy-link" class="button" type="button">Copy link</button>
           </div>
           <p id="copy-status" role="status"></p>
-        </div>
-        <div class="player">
-          <div class="player-header">
-            <div class="track-info">
-              <h2 id="letter-title"></h2>
-              <p id="letter-artist"></p>
-            </div>
-            <a id="open-spotify" target="_blank" rel="noopener noreferrer">Open on Spotify <span aria-hidden="true">↗</span></a>
-          </div>
-          <div id="player-frame"></div>
-          <button id="reset-player" class="text-button" type="button">↺ Reset player</button>
         </div>
       </article>
     </section>
